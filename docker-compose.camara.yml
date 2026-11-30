@@ -1,0 +1,5 @@
+# Comparte la cámara conectada a WSL con el contenedor de la práctica.
+services:
+  desktop:
+    devices:
+      - "${CAMARA_DISPOSITIVO:-/dev/video0}:/dev/video0"
