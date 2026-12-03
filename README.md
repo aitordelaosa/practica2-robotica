@@ -1,5 +1,20 @@
 # Robótica y Automatización Inteligente - Entorno de desarrollo
 
+## Reparto del trabajo de la práctica 2
+
+Este reparto se basa en los commits del repositorio.
+
+| Usuario de GitHub | Tareas | Qué ha hecho |
+| --- | --- | --- |
+| `aitordelaosa` | 1 y 4, ejecución y comprobaciones | Preparó el paquete de la práctica y la cámara. Creó el programa que corrige las imágenes. Ejecutó y comprobó el funcionamiento. |
+| `nicKo-22` | 2 y 3 | Creó el programa que guarda diez imágenes diferentes y el archivo que abre el calibrador de la cámara. |
+| `ignacioDeusto` | Entorno base | Preparó el entorno original con ROS 2, Docker y las herramientas del laboratorio. |
+
+Los pasos para ejecutar las cuatro tareas están en el
+[README de la práctica 2](ros_workspace/src/PRACTICA2/practica_2/README.md).
+
+## Entorno de desarrollo
+
 Este repositorio proporciona un entorno de trabajo basado en ROS 2 Jazzy (Robot Operating System) para la asignatura de Robótica y Automatización Inteligente del Máster de Computación y Sistemas Inteligentes en la Universidad de Deusto. El entorno está empaquetado en contenedores Docker para asegurar la portabilidad y facilidad de uso.
 
 ## Herramientas Utilizadas
@@ -199,4 +214,6 @@ El control de los robots se realizará utilizando el framework MoveIt 2 que abst
 
 Probado (simulación, Docker Desktop en Windows con WSL2, x86_64): construcción de la imagen y del workspace, `sim_203`..`sim_206`, `sim_203_204`, `sim_205_206` (incluidos los grupos conjuntos en 203+204), ejemplos de MoveIt, escritorio noVNC.
 
-**Sin probar**: robots reales (individuales y por parejas), cámara USB, pinza real, compilación completa en arm64/Apple Silicon, perfiles `local`/`local_gpu`, `.devcontainer`, `instalar-docker` en todas las plataformas. Desde Windows/Mac no están publicados los puertos del driver (50030-50062) para robots reales. En ARM, `ur_rtde` se compila desde código fuente.
+También se han probado las tareas 1 a 4 de la parte 1 de la práctica 2 con la HD USB Camera en Windows y WSL2: imagen en directo, diez capturas, calibración e imagen corregida.
+
+**Sin probar**: robots reales (individuales y por parejas), pinza real, compilación completa en arm64/Apple Silicon, perfiles `local`/`local_gpu`, `.devcontainer`, `instalar-docker` en todas las plataformas. Desde Windows/Mac no están publicados los puertos del driver (50030-50062) para robots reales. En ARM, `ur_rtde` se compila desde código fuente.

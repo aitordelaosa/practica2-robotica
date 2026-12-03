@@ -1,128 +1,64 @@
-# Práctica 2: parte 1, tareas 1 a 4
+# Práctica 2: parte 1
 
-El lanzador `launch/Parte1_Tarea1.launch.py` inicia la cámara con `usb_cam`
-y muestra la imagen original con `rqt_image_view`. Las imágenes se publican
-en `/usb_cam/image_raw`.
+En esta parte usamos una cámara para ver imágenes, guardar diez fotos,
+calibrar la cámara y corregir la imagen.
 
-## Estructura del paquete
+## Reparto del trabajo
 
-```text
-practica_2/
-  launch/
-    Parte1_Tarea1.launch.py
-  practica_2/
-    __init__.py
-  resource/
-    practica_2
-  package.xml
-  setup.py
-  setup.cfg
-  README.md
-```
+Este reparto se basa en los commits del repositorio.
 
-El paquete también incluye `practica_2/Parte1_Tarea2.py`, que guarda diez
-imágenes distintas, `launch/Parte1_Tarea3.launch.py`, que abre el calibrador,
-y `practica_2/Parte1_Tarea4.py`, que corrige la distorsión.
+| Usuario de GitHub | Tareas | Qué ha hecho |
+| --- | --- | --- |
+| `aitordelaosa` | 1 y 4, ejecución y comprobaciones | Preparó el paquete de la práctica y la cámara. Creó el programa que corrige las imágenes. Ejecutó y comprobó el funcionamiento. |
+| `nicKo-22` | 2 y 3 | Creó el programa que guarda diez imágenes diferentes y el archivo que abre el calibrador de la cámara. |
+| `ignacioDeusto` | Entorno base | Preparó el entorno original con ROS 2, Docker y las herramientas del laboratorio. |
 
-`setup.py` instala los lanzadores y registra los dos ejecutables. El archivo
-`resource/practica_2` es el marcador vacío que utiliza ROS para encontrarlo.
-El lanzador utiliza los nodos de ROS existentes para publicar y mostrar las
-imágenes.
+## Preparar el entorno
 
-## Conectar la cámara en Windows
+Abre Docker Desktop y conecta la cámara USB. Estos comandos son para la
+**HD USB Camera** que hemos usado en Windows.
 
-Con Docker Desktop abierto, conecta la HD USB Camera a WSL desde PowerShell:
+Abre PowerShell en la carpeta `practica2-robotica` y ejecuta:
 
 ```powershell
 wsl -d Ubuntu-24.04 -u root --exec /usr/sbin/modprobe uvcvideo
 & "$env:ProgramFiles\usbipd-win\usbipd.exe" attach --wsl --hardware-id 32e4:0577
-```
-
-Si aparece `already attached`, la cámara ya está conectada. El identificador
-`32e4:0577` corresponde a la HD USB Camera utilizada en esta práctica.
-Puedes consultar los dispositivos con:
-
-```powershell
-& "$env:ProgramFiles\usbipd-win\usbipd.exe" list
-```
-
-Mantén la cámara en el mismo puerto USB durante la ejecución.
-
-## Arrancar el contenedor del original
-
-La copia y el original utilizan la misma cámara y los mismos puertos del
-escritorio. Si la copia está en marcha, detén su contenedor antes de iniciar
-el original. Desde una PowerShell situada en la raíz del espacio de trabajo:
-
-```powershell
-cd "practica2-robotica copy"
-docker compose -f docker-compose.yml -f docker-compose.camara.yml stop desktop
-cd "..\practica2-robotica"
 docker compose -f docker-compose.yml -f docker-compose.camara.yml up -d --build desktop
 .\lab.bat terminal
 ```
 
-Si la copia ya está detenida, entra directamente en `practica2-robotica` y
-ejecuta las dos últimas órdenes. El archivo `docker-compose.camara.yml`
-comparte `/dev/video0` con el servicio `desktop`.
+Si aparece `already attached`, la cámara ya está conectada a WSL.
 
-## Compilar y ejecutar la tarea 1
-
-Dentro del contenedor, cuando aparezca `laboratorio@...`:
+Ahora estás dentro del contenedor. Prepara el paquete:
 
 ```bash
 cd /home/laboratorio/ros_workspace
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install --packages-select practica_2
 source install/setup.bash
+```
+
+## Tarea 1: ver la imagen de la cámara
+
+```bash
 ros2 launch practica_2 Parte1_Tarea1.launch.py
 ```
 
-Deja abierta esa terminal. Abre `http://localhost:6081` en el navegador con
-la contraseña `laboratorio`. En el visor selecciona `/usb_cam/image_raw`.
-Pulsa `Ctrl+C` en la terminal para detener la cámara y el visor.
+Abre [el escritorio](http://localhost:6081) en el navegador.
+La contraseña es `laboratorio`. En el visor elige `/usb_cam/image_raw`.
 
-## Parámetros disponibles
+**Deja esta tarea funcionando durante las tareas 2, 3 y 4.**
 
-| Argumento | Valor inicial | Para qué sirve |
-| --- | --- | --- |
-| `dispositivo` | `/dev/video0` | Cámara que se va a utilizar. |
-| `ancho` | `640` | Anchura de la imagen en píxeles. |
-| `alto` | `480` | Altura de la imagen en píxeles. |
-| `formato_pixel` | `mjpeg2rgb` | Convierte el vídeo MJPEG de la cámara a RGB. |
-| `frecuencia` | `10.0` | Imágenes publicadas por segundo. |
-| `mostrar` | `true` | Abre la ventana del visor. |
+## Abrir otra terminal
 
-Por ejemplo, para publicar sin abrir el visor:
+Para cada tarea siguiente, abre otra PowerShell en `practica2-robotica`
+y entra al contenedor:
 
-```bash
-ros2 launch practica_2 Parte1_Tarea1.launch.py mostrar:=false
+```powershell
+.\lab.bat terminal
 ```
 
-Los valores iniciales se han utilizado con la HD USB Camera conectada a WSL.
-Si el nodo de la cámara termina tras un corte de conexión, el lanzador intenta
-abrirlo de nuevo cada dos segundos. Para recuperarlo, el dispositivo debe
-volver a estar disponible como `/dev/video0`.
-
-## Preparar las tareas 2, 3 y 4
-
-Los Dockerfiles incluyen las dependencias de las cuatro tareas. Si reutilizas
-una imagen anterior, instala lo que falta dentro del contenedor:
-
-```bash
-sudo apt-get update
-sudo apt-get install -y ros-jazzy-camera-calibration python3-yaml
-```
-
-Después de compilar el paquete, comprueba los ejecutables:
-
-```bash
-ros2 pkg executables practica_2
-```
-
-Deben aparecer `Parte1_Tarea2` y `Parte1_Tarea4`. Mantén la tarea 1 activa
-durante las demás tareas: todas reciben sus imágenes sin abrir otra cámara.
-En cada terminal nueva del contenedor ejecuta:
+Dentro, ejecuta estos comandos antes de empezar la tarea:
 
 ```bash
 cd /home/laboratorio/ros_workspace
@@ -132,31 +68,33 @@ source install/setup.bash
 
 ## Tarea 2: guardar diez imágenes diferentes
 
-En una segunda terminal del contenedor:
-
 ```bash
 ros2 run practica_2 Parte1_Tarea2
 ```
 
-Mueve un objeto o cambia la escena. El nodo guarda diez capturas en
-`imagenes_practica_2/FECHA_HORA/imagen_01.png` hasta `imagen_10.png` y termina.
-La comparación usa cambios en píxeles: una escena quieta puede dejar el nodo
-esperando. `Ctrl+C` lo detiene y conserva las capturas parciales.
+Mueve el tablero o cambia la escena para que las imágenes sean diferentes.
+Se guardan en `ros_workspace/imagenes_practica_2/`, en una carpeta nueva
+para cada ejecución. El programa termina al guardar las diez imágenes.
 
-## Tarea 3: calibrar con un tablero
+## Tarea 3: calibrar la cámara
 
-Cuenta las esquinas interiores del tablero y mide el lado de un cuadrado.
-El tablero de esta ejecución tiene 10 por 7 cuadrados (9 por 6 esquinas
-interiores), con un lado de 2 mm según la medida indicada:
+Esta tarea calcula los datos que necesitamos para corregir la imagen.
+Antes de empezar, comprueba que el tablero se ve completo y enfocado.
+
+El tablero usado tiene **10×7 cuadrados**, es decir, **9×6 esquinas
+interiores**. Hemos usado un lado de **2 mm**, que son `0.002` metros.
+Si tu tablero tiene otras medidas, cambia estos valores:
 
 ```bash
 ros2 launch practica_2 Parte1_Tarea3.launch.py esquinas:=9x6 lado_cuadrado:=0.002
 ```
 
-Sustituye ambos valores si tu tablero tiene otras medidas. Muestra el tablero
-completo, muévelo por los bordes de la imagen, cambia la distancia e inclínalo.
-Cuando se active **CALIBRATE**, púlsalo, espera al cálculo y pulsa **SAVE**.
-Guarda el resultado en el directorio compartido:
+1. Mueve el tablero a los lados, arriba y abajo.
+2. Acércalo, aléjalo e inclínalo sin sacarlo de la imagen.
+3. Cuando se active **CALIBRATE**, púlsalo y espera.
+4. Pulsa **SAVE** para guardar la calibración.
+
+Después, guarda los archivos en la carpeta de la práctica desde otra terminal:
 
 ```bash
 mkdir -p calibracion
@@ -164,32 +102,25 @@ cp /tmp/calibrationdata.tar.gz calibracion/calibrationdata.tar.gz
 tar -xOf calibracion/calibrationdata.tar.gz ost.yaml > calibracion/camara.yaml
 ```
 
-Puedes cerrar el calibrador después de guardar. La tarea 4 lee el YAML
-directamente; no necesita pulsar **COMMIT**. Conserva la misma cámara,
-resolución y enfoque que durante la calibración.
+Ya puedes cerrar el calibrador. No hace falta pulsar **COMMIT**.
 
-## Tarea 4: mostrar y publicar la imagen corregida
+## Tarea 4: ver la imagen corregida
 
-Con la tarea 1 activa y desde la raíz del workspace:
+Usa la misma cámara, resolución y enfoque que en la tarea 3:
 
 ```bash
 ros2 run practica_2 Parte1_Tarea4
 ```
 
-El nodo lee `calibracion/camara.yaml`, abre las ventanas **Imagen original**
-e **Imagen corregida** y publica `/usb_cam/image_rect`. Pulsa `q`, `Esc`
-o `Ctrl+C` para detenerlo.
+El programa usa `calibracion/camara.yaml` y abre dos ventanas:
+**Imagen original** e **Imagen corregida**. También envía la imagen
+corregida a `/usb_cam/image_rect`.
 
-Para elegir otro archivo o ejecutar sin ventanas:
+Pulsa `q` o `Esc` en una ventana para cerrar esta tarea.
+Para parar una tarea desde su terminal, pulsa `Ctrl+C`.
 
-```bash
-ros2 run practica_2 Parte1_Tarea4 --ros-args \
-  -p archivo_calibracion:=/home/laboratorio/ros_workspace/calibracion/camara.yaml \
-  -p mostrar:=false
-```
+## Resultado guardado
 
-En `ros_workspace/calibracion/` están el YAML y el archivo de calibración
-guardados el 3 de diciembre de 2026 con imágenes de 640x480 y 68 muestras
-del tablero. Estos datos sustituyen la calibración anterior que se había
-recuperado de la copia. Para repetir la medición, ejecuta la tarea 3 y guarda
-el nuevo resultado.
+La calibración actual se hizo con imágenes de **640×480** y **68 muestras**.
+Los datos están en `ros_workspace/calibracion/camara.yaml` y la copia
+completa en `ros_workspace/calibracion/calibrationdata.tar.gz`.
