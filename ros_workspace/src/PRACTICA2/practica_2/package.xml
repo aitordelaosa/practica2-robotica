@@ -2,7 +2,7 @@
 <package format="3">
   <name>practica_2</name>
   <version>0.1.0</version>
-  <description>Publicación y visualización de imágenes de una cámara USB.</description>
+  <description>Ingesta, calibración y corrección de imágenes.</description>
   <maintainer email="estudiante@example.com">Estudiante</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_python</buildtool_depend>
@@ -10,5 +10,12 @@
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>usb_cam</exec_depend>
   <exec_depend>rqt_image_view</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>camera_calibration</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
   <export><build_type>ament_python</build_type></export>
 </package>

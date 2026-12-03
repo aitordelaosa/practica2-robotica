@@ -18,6 +18,10 @@ setup(
     zip_safe=True,
     maintainer='Estudiante',
     maintainer_email='estudiante@example.com',
-    description='Publicación y visualización de imágenes de una cámara USB',
+    description='Ingesta, calibración y corrección de imágenes de una cámara',
     license='Apache-2.0',
+    entry_points={'console_scripts': [
+        'Parte1_Tarea2 = practica_2.Parte1_Tarea2:main',
+        'Parte1_Tarea4 = practica_2.Parte1_Tarea4:main',
+    ]},
 )

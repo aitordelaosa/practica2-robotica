@@ -1,4 +1,4 @@
-# Práctica 2 parte 1 tarea 1
+# Práctica 2: parte 1, tareas 1 a 4
 
 El lanzador `launch/Parte1_Tarea1.launch.py` inicia la cámara con `usb_cam`
 y muestra la imagen original con `rqt_image_view`. Las imágenes se publican
@@ -20,7 +20,11 @@ practica_2/
   README.md
 ```
 
-`setup.py` instala el lanzador y registra el paquete. El archivo
+El paquete también incluye `practica_2/Parte1_Tarea2.py`, que guarda diez
+imágenes distintas, `launch/Parte1_Tarea3.launch.py`, que abre el calibrador,
+y `practica_2/Parte1_Tarea4.py`, que corrige la distorsión.
+
+`setup.py` instala los lanzadores y registra los dos ejecutables. El archivo
 `resource/practica_2` es el marcador vacío que utiliza ROS para encontrarlo.
 El lanzador utiliza los nodos de ROS existentes para publicar y mostrar las
 imágenes.
@@ -99,3 +103,93 @@ Los valores iniciales se han utilizado con la HD USB Camera conectada a WSL.
 Si el nodo de la cámara termina tras un corte de conexión, el lanzador intenta
 abrirlo de nuevo cada dos segundos. Para recuperarlo, el dispositivo debe
 volver a estar disponible como `/dev/video0`.
+
+## Preparar las tareas 2, 3 y 4
+
+Los Dockerfiles incluyen las dependencias de las cuatro tareas. Si reutilizas
+una imagen anterior, instala lo que falta dentro del contenedor:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y ros-jazzy-camera-calibration python3-yaml
+```
+
+Después de compilar el paquete, comprueba los ejecutables:
+
+```bash
+ros2 pkg executables practica_2
+```
+
+Deben aparecer `Parte1_Tarea2` y `Parte1_Tarea4`. Mantén la tarea 1 activa
+durante las demás tareas: todas reciben sus imágenes sin abrir otra cámara.
+En cada terminal nueva del contenedor ejecuta:
+
+```bash
+cd /home/laboratorio/ros_workspace
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+```
+
+## Tarea 2: guardar diez imágenes diferentes
+
+En una segunda terminal del contenedor:
+
+```bash
+ros2 run practica_2 Parte1_Tarea2
+```
+
+Mueve un objeto o cambia la escena. El nodo guarda diez capturas en
+`imagenes_practica_2/FECHA_HORA/imagen_01.png` hasta `imagen_10.png` y termina.
+La comparación usa cambios en píxeles: una escena quieta puede dejar el nodo
+esperando. `Ctrl+C` lo detiene y conserva las capturas parciales.
+
+## Tarea 3: calibrar con un tablero
+
+Cuenta las esquinas interiores del tablero y mide el lado de un cuadrado.
+El tablero de esta ejecución tiene 10 por 7 cuadrados (9 por 6 esquinas
+interiores), con un lado de 2 mm según la medida indicada:
+
+```bash
+ros2 launch practica_2 Parte1_Tarea3.launch.py esquinas:=9x6 lado_cuadrado:=0.002
+```
+
+Sustituye ambos valores si tu tablero tiene otras medidas. Muestra el tablero
+completo, muévelo por los bordes de la imagen, cambia la distancia e inclínalo.
+Cuando se active **CALIBRATE**, púlsalo, espera al cálculo y pulsa **SAVE**.
+Guarda el resultado en el directorio compartido:
+
+```bash
+mkdir -p calibracion
+cp /tmp/calibrationdata.tar.gz calibracion/calibrationdata.tar.gz
+tar -xOf calibracion/calibrationdata.tar.gz ost.yaml > calibracion/camara.yaml
+```
+
+Puedes cerrar el calibrador después de guardar. La tarea 4 lee el YAML
+directamente; no necesita pulsar **COMMIT**. Conserva la misma cámara,
+resolución y enfoque que durante la calibración.
+
+## Tarea 4: mostrar y publicar la imagen corregida
+
+Con la tarea 1 activa y desde la raíz del workspace:
+
+```bash
+ros2 run practica_2 Parte1_Tarea4
+```
+
+El nodo lee `calibracion/camara.yaml`, abre las ventanas **Imagen original**
+e **Imagen corregida** y publica `/usb_cam/image_rect`. Pulsa `q`, `Esc`
+o `Ctrl+C` para detenerlo.
+
+Para elegir otro archivo o ejecutar sin ventanas:
+
+```bash
+ros2 run practica_2 Parte1_Tarea4 --ros-args \
+  -p archivo_calibracion:=/home/laboratorio/ros_workspace/calibracion/camara.yaml \
+  -p mostrar:=false
+```
+
+En `ros_workspace/calibracion/` están el YAML y el archivo de calibración
+guardados el 3 de diciembre de 2026 con imágenes de 640x480 y 68 muestras
+del tablero. Estos datos sustituyen la calibración anterior que se había
+recuperado de la copia. Para repetir la medición, ejecuta la tarea 3 y guarda
+el nuevo resultado.
